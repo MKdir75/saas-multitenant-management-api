@@ -1,0 +1,96 @@
+﻿# ==========================================
+# PYTHON
+# ==========================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ==========================================
+# ENVIRONMENT VARIABLES / SECRETS
+# ==========================================
+
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+# ==========================================
+# TESTING / COVERAGE
+# ==========================================
+
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ==========================================
+# LINTERS / TYPE CHECKERS
+# ==========================================
+
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
+
+# ==========================================
+# IDE / EDITORS
+# ==========================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==========================================
+# LOGS / TEMPORARY / BACKUP FILES
+# ==========================================
+
+*.log
+logs/
+*.tmp
+*.bak
+*.backup
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# DATABASE / LOCAL DATA
+# ==========================================
+
+*.sqlite3
+*.db
+
+# ==========================================
+# DOCKER / LOCAL OVERRIDES
+# ==========================================
+
+docker-compose.override.yml
+
+# ==========================================
+# ENVIRONMENT / TOOL CONFIG
+# ==========================================
+
+.python-version

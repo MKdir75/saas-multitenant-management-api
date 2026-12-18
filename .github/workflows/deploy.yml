@@ -1,0 +1,149 @@
+name: CD - Production Deployment
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to AWS EC2
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - saas-prod
+
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main')
+
+    environment: production
+
+    env:
+      DEPLOY_DIR: /opt/saas-multitenant-management-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Verify deployment environment
+        run: |
+          set -e
+
+          if ! command -v docker >/dev/null 2>&1; then
+            echo "Docker is not installed."
+            exit 1
+          fi
+
+          if ! docker compose version >/dev/null 2>&1; then
+            echo "Docker Compose plugin is not installed."
+            exit 1
+          fi
+
+          if ! command -v rsync >/dev/null 2>&1; then
+            echo "rsync is not installed."
+            exit 1
+          fi
+
+          docker info >/dev/null
+
+      - name: Prepare deployment directory
+        run: |
+          set -e
+
+          sudo mkdir -p "$DEPLOY_DIR"
+          sudo chown -R "$(whoami):$(id -gn)" "$DEPLOY_DIR"
+
+          if [ ! -f "$DEPLOY_DIR/.env.prod" ]; then
+            echo "Production .env.prod file is missing."
+            exit 1
+          fi
+
+          chmod 600 "$DEPLOY_DIR/.env.prod"
+
+      - name: Sync application files
+        run: |
+          set -e
+
+          rsync -a --delete \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='.git/' \
+            --exclude='venv/' \
+            --exclude='.venv/' \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            --exclude='.ruff_cache/' \
+            ./ "$DEPLOY_DIR"/
+
+      - name: Validate production Compose configuration
+        run: |
+          cd "$DEPLOY_DIR"
+
+          docker compose \
+            --env-file .env.prod \
+            -f docker-compose.prod.yml \
+            config --quiet
+
+      - name: Build production API image
+        run: |
+          cd "$DEPLOY_DIR"
+
+          docker compose \
+            --env-file .env.prod \
+            -f docker-compose.prod.yml \
+            build api
+
+      - name: Run database migrations
+        run: |
+          cd "$DEPLOY_DIR"
+
+          docker compose \
+            --env-file .env.prod \
+            -f docker-compose.prod.yml \
+            run --rm api alembic upgrade head
+
+      - name: Deploy application
+        run: |
+          cd "$DEPLOY_DIR"
+
+          docker compose \
+            --env-file .env.prod \
+            -f docker-compose.prod.yml \
+            up -d --remove-orphans
+
+      - name: Verify production health
+        run: |
+          set -e
+
+          cd "$DEPLOY_DIR"
+
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --retry 12 \
+            --retry-delay 5 \
+            --retry-connrefused \
+            http://127.0.0.1/api/v1/health/
+
+          echo "Production deployment health check passed."

@@ -1,0 +1,121 @@
+﻿.github
+    workflows
+alembic
+    versions
+    env.py
+docker
+src
+    app
+        api
+            v1
+                __init__.py
+                router.py
+            __init__.py
+        core
+            __init__.py
+            config.py
+            exceptions.py
+            logging.py
+            security.py
+        database
+            __init__.py
+            base.py
+            session.py
+        middleware
+            __init__.py
+        models
+            __init__.py
+            audit_log.py
+            invitation.py
+            membership.py
+            organization.py
+            permission.py
+            plan.py
+            refresh_token.py
+            role.py
+            role_permission.py
+            subscription.py
+            usage_record.py
+            user.py
+        modules
+            audit_logs
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            authentication
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            members
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            organizations
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            rbac
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            subscriptions
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            super_admin
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            usage
+                __init__.py
+                repository.py
+                router.py
+                schemas.py
+                service.py
+            __init__.py
+        repositories
+            __init__.py
+        schemas
+            __init__.py
+        services
+            __init__.py
+        utils
+            __init__.py
+        __init__.py
+        main.py
+    __init__.py
+tests
+    conftest
+    integration
+        __init__.py
+        test_authentication.py
+    unit
+        __init__.py
+        test_security.py
+    __init__.py
+    conftest.py
+.env
+.env.example
+.gitignore
+alembic.ini
+docker-compose.prod.yml
+docker-compose.yml
+Dockerfile
+project-structure-clean.txt
+pytest.ini
+README.md
+requirements.txt
