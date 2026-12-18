@@ -44,6 +44,8 @@ jobs:
           --health-retries 5
 
     env:
+      PYTHONPATH: src
+
       APP_NAME: SaaS Multi-Tenant Management API
       APP_VERSION: 1.0.0
       APP_ENV: testing
